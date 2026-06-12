@@ -1,0 +1,28 @@
+# Create server .gitignore
+@"
+# NestJS specific
+/dist
+/node_modules
+
+# Environment
+.env
+.env.local
+
+# Testing
+/coverage
+/test-results
+
+# TypeScript
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+
+# Uploads
+/uploads/*
+!/uploads/.gitkeep
+
+# Docker
+docker-compose.override.yml
+"@ | Out-File -FilePath server/.gitignore -Encoding UTF8
