@@ -32,10 +32,11 @@ export class User {
     trim: true,
     minlength: 3,
     maxlength: 30,
+    index: true,
   })
   username!: string;
 
-  @Prop({ required: true, unique: true, trim: true, lowercase: true })
+  @Prop({ required: true, unique: true, trim: true, lowercase: true, index: true })
   email!: string;
 
   @Prop({ required: true, minlength: 6, select: false })
@@ -66,7 +67,5 @@ export class User {
 
 export const UserSchema = SchemaFactory.createForClass(User);
 
-// Indexes
-UserSchema.index({ username: 1 });
-UserSchema.index({ email: 1 });
+// Indexes - only keep non-unique indexes here
 UserSchema.index({ roles: 1 });
