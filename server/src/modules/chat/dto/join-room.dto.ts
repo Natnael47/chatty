@@ -1,15 +1,14 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsString,
+  IsArray,
+  IsEnum,
+  IsMongoId,
   IsNotEmpty,
   IsOptional,
-  IsEnum,
-  IsArray,
-  IsMongoId,
-  MinLength,
+  IsString,
   MaxLength,
-  ArrayMinSize,
+  MinLength,
 } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { RoomType } from '../interfaces/room.interface';
 
 export class CreateRoomDto {
@@ -49,14 +48,18 @@ export class CreateRoomDto {
   @IsString()
   avatar?: string;
 
-  @ApiProperty({
-    description: 'Initial participants (user IDs)',
+  @ApiPropertyOptional({
+    description: 'Additional participants (creator is added automatically)',
     type: [String],
+    default: [],
   })
+  @IsOptional()
   @IsArray()
-  @IsMongoId({ each: true, message: 'Each participant ID must be a valid MongoDB ID' })
-  @ArrayMinSize(1, { message: 'Room must have at least 1 participant' })
-  participants!: string[];
+  @IsMongoId({
+    each: true,
+    message: 'Each participant ID must be a valid MongoDB ID',
+  })
+  participants?: string[] = [];
 }
 
 export class JoinRoomDto {

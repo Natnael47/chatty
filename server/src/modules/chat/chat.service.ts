@@ -224,7 +224,8 @@ export class ChatService {
 
   async createRoom(userId: string, dto: CreateRoomDto): Promise<IRoomResponse> {
     // Ensure all participants exist
-    const allParticipants = [...new Set([userId, ...dto.participants])];
+    const participantsList = dto.participants ?? [];
+    const allParticipants = [...new Set([userId, ...participantsList])];
 
     for (const participantId of allParticipants) {
       try {

@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { MessageType, MessageStatus } from '../interfaces/message.interface';
+import { MessageStatus, MessageType } from '../interfaces/message.interface';
 
 export type MessageDocument = Message & Document;
 
@@ -28,8 +28,9 @@ export class Message {
   @Prop({ type: Types.ObjectId, ref: 'Room', required: true, index: true })
   roomId!: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
-  senderId!: Types.ObjectId;
+  // FIXED: Allow null for system messages
+  @Prop({ type: Types.ObjectId, ref: 'User', default: null, index: true })
+  senderId!: Types.ObjectId | null;
 
   @Prop({ required: true, trim: true })
   senderUsername!: string;
@@ -91,4 +92,4 @@ MessageSchema.index({ roomId: 1, createdAt: -1 });
 MessageSchema.index({ senderId: 1, createdAt: -1 });
 MessageSchema.index({ roomId: 1, senderId: 1 });
 MessageSchema.index({ content: 'text' });
-MessageSchema.index({ createdAt: 1 }, { expireAfterSeconds: 2592000 }); // TTL: 30 days
+MessageSchema.index({ createdAt: 1 }, { expireAfterSeconds: 2592000 });
