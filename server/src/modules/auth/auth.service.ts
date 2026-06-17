@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -62,23 +61,30 @@ export class AuthService {
     username: string,
     password: string,
   ): Promise<IUserResponse | null> {
-    let user = await this.userService.findByUsername(username);
+    let userDoc = await this.userService.findByUsername(username);
 
-    if (!user) {
-      user = await this.userService.findByEmail(username);
+    if (!userDoc) {
+      userDoc = await this.userService.findByEmail(username);
     }
 
-    if (!user) {
+    if (!userDoc) {
       return null;
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = await bcrypt.compare(password, userDoc.password);
 
     if (!isPasswordValid) {
       return null;
     }
 
-    return this.userService.findById(String(user._id));
+    // Ensure we have a valid ID before calling findById
+    const userId = String(userDoc._id);
+    if (!userId || userId === 'undefined') {
+      this.logger.error('User document has no valid _id');
+      return null;
+    }
+
+    return this.userService.findById(userId);
   }
 
   async refreshToken(refreshToken: string): Promise<AuthTokens> {
@@ -112,11 +118,24 @@ export class AuthService {
   }
 
   generateTokens(user: IUserResponse): AuthTokens {
+    // Safety check
+    if (!user.id || user.id === 'undefined') {
+      this.logger.error(
+        'Cannot generate tokens: user.id is undefined or invalid',
+      );
+      this.logger.error('User object:', JSON.stringify(user, null, 2));
+      throw new Error('Invalid user: missing ID');
+    }
+
     const payload = {
       sub: user.id,
       username: user.username,
       roles: user.roles,
     };
+
+    this.logger.debug(
+      `Generating tokens for user: ${user.username} (${user.id})`,
+    );
 
     const accessSecret =
       this.configService.get<string>('JWT_SECRET') ?? 'default-secret';

@@ -1,26 +1,24 @@
 import {
-  Injectable,
-  NotFoundException,
-  ConflictException,
   BadRequestException,
+  ConflictException,
+  Injectable,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import { User, UserDocument } from './schemas/user.schema';
+import { Model } from 'mongoose';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto, UpdatePasswordDto } from './dto/update-user.dto';
+import { UpdatePasswordDto, UpdateUserDto } from './dto/update-user.dto';
 import { IUserResponse } from './interfaces/user.interface';
+import { User, UserDocument } from './schemas/user.schema';
 
 @Injectable()
 export class UserService {
   private readonly logger = new Logger(UserService.name);
   private readonly SALT_ROUNDS = 12;
 
-  constructor(
-    @InjectModel(User.name) private userModel: Model<UserDocument>,
-  ) {}
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
 
   async create(createUserDto: CreateUserDto): Promise<IUserResponse> {
     // Check for existing user
@@ -51,8 +49,11 @@ export class UserService {
     });
 
     const savedUser = await createdUser.save();
-    this.logger.log(`User created: ${savedUser.username}`);
+    this.logger.log(
+      `User created: ${savedUser.username} (ID: ${String(savedUser._id)})`,
+    );
 
+    // Pass the Mongoose document directly
     return this.toResponseObject(savedUser);
   }
 
@@ -70,17 +71,11 @@ export class UserService {
   }
 
   async findByUsername(username: string): Promise<UserDocument | null> {
-    return this.userModel
-      .findOne({ username })
-      .select('+password')
-      .exec();
+    return this.userModel.findOne({ username }).select('+password').exec();
   }
 
   async findByEmail(email: string): Promise<UserDocument | null> {
-    return this.userModel
-      .findOne({ email })
-      .select('+password')
-      .exec();
+    return this.userModel.findOne({ email }).select('+password').exec();
   }
 
   async update(
@@ -156,16 +151,24 @@ export class UserService {
     this.logger.log(`Password updated for user: ${user.username}`);
   }
 
-  async updateOnlineStatus(
-    id: string,
-    isOnline: boolean,
-  ): Promise<void> {
-    await this.userModel
+  async updateOnlineStatus(id: string, isOnline: boolean): Promise<void> {
+    if (!id || id === 'undefined') {
+      this.logger.warn(
+        `Invalid user ID provided to updateOnlineStatus: "${id}"`,
+      );
+      return;
+    }
+
+    const result = await this.userModel
       .findByIdAndUpdate(id, {
         isOnline,
         lastSeen: new Date(),
       })
       .exec();
+
+    if (!result) {
+      this.logger.warn(`User not found for online status update: ${id}`);
+    }
   }
 
   async remove(id: string): Promise<void> {
@@ -199,17 +202,30 @@ export class UserService {
 
   private toResponseObject(user: UserDocument): IUserResponse {
     const userObj = user.toObject();
+
+    // Ensure we get a valid ID
+    const id = user._id
+      ? String(user._id)
+      : userObj._id
+        ? String(userObj._id)
+        : '';
+
+    if (!id) {
+      this.logger.error('Failed to extract ID from user document');
+      throw new Error('Invalid user document: no ID found');
+    }
+
     return {
-      id: String(userObj._id),
+      id,
       username: userObj.username,
       email: userObj.email,
       displayName: userObj.displayName,
       avatar: userObj.avatar,
       roles: userObj.roles,
-      isOnline: userObj.isOnline,
-      lastSeen: userObj.lastSeen,
-      createdAt: userObj.createdAt,
-      updatedAt: userObj.updatedAt,
+      isOnline: userObj.isOnline ?? false,
+      lastSeen: userObj.lastSeen ?? new Date(),
+      createdAt: userObj.createdAt ?? new Date(),
+      updatedAt: userObj.updatedAt ?? new Date(),
     };
   }
 }
