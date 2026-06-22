@@ -9,12 +9,24 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 3000,
+            style: {
+              fontSize: "14px",
+              borderRadius: "8px",
+            },
+          }}
+        />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/chat" element={<ChatPage />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          {/* Redirect root to chat (auth check happens in ChatPage) */}
+          <Route path="/" element={<Navigate to="/chat" replace />} />
+          {/* Catch all - redirect to chat */}
+          <Route path="*" element={<Navigate to="/chat" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
