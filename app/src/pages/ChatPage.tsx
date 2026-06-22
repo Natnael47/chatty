@@ -1,20 +1,20 @@
-import { Navigate } from "react-router-dom";
-import ChatWindow from "../components/Chat/ChatWindow";
-import Header from "../components/Layout/Header";
-import Sidebar from "../components/Layout/Sidebar";
-import { useAuth } from "../hooks/useAuth";
-import { useChat } from "../hooks/useChat";
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useChat } from '@/hooks/useChat';
+import ChatWindow from '@/components/Chat/ChatWindow';
+import Header from '@/components/Layout/Header';
+import Sidebar from '@/components/Layout/Sidebar';
 
 export default function ChatPage() {
   const { isAuthenticated, isLoading, user } = useAuth();
-  const chat = useChat(); // ONLY place useChat is called
+  const chat = useChat();
 
   if (isLoading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gray-50">
+      <div className="flex h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">Loading Chatty...</p>
+          <div className="mx-auto mb-3 size-10 animate-spin rounded-full border-4 border-muted border-t-primary" />
+          <p className="text-sm text-muted-foreground">Loading Chatty...</p>
         </div>
       </div>
     );
@@ -25,9 +25,9 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-white">
+    <div className="flex h-screen flex-col bg-background">
       <Header />
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex flex-1 overflow-hidden">
         <Sidebar chat={chat} />
         <ChatWindow chat={chat} />
       </div>

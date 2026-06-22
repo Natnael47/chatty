@@ -1,35 +1,32 @@
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import LoginForm from '../components/Auth/LoginForm';
+import { useAuth } from '@/hooks/useAuth';
+import LoginForm from '@/components/Auth/LoginForm';
 
 export default function LoginPage() {
   const { isAuthenticated, isLoading } = useAuth();
 
-  // Show nothing while checking auth state
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="size-8 animate-spin rounded-full border-4 border-muted border-t-foreground" />
       </div>
     );
   }
 
-  // Redirect to chat if already logged in
   if (isAuthenticated) {
     return <Navigate to="/chat" replace />;
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Welcome Back</h1>
-          <p className="text-gray-600 mt-2">Sign in to continue to Chatty</p>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-muted/50 p-4">
+      <div className="flex w-full max-w-sm flex-col items-center gap-8">
+        <div className="text-center">
+          <h1 className="text-3xl font-semibold tracking-tight">chatty</h1>
         </div>
-
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <LoginForm />
-        </div>
+        <LoginForm />
+        <p className="text-xs text-muted-foreground">
+          &copy; {new Date().getFullYear()} Chatty
+        </p>
       </div>
     </div>
   );

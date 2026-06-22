@@ -1,4 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Button } from '@/components/ui/button';
+import { Send } from 'lucide-react';
 
 interface MessageInputProps {
   onSend: (content: string) => void;
@@ -12,17 +14,10 @@ export default function MessageInput({ onSend, onTyping, disabled }: MessageInpu
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = message.trim();
-    console.log('📝 [MessageInput] Submit triggered, content:', `"${trimmed}"`, 'disabled:', disabled);
-    
     if (trimmed && !disabled) {
-      console.log('📤 [MessageInput] Calling onSend with:', `"${trimmed}"`);
       onSend(trimmed);
       setMessage('');
       onTyping(false);
-    } else if (!trimmed) {
-      console.log('⚠️ [MessageInput] Empty message, not sending');
-    } else if (disabled) {
-      console.log('⚠️ [MessageInput] Input is disabled, not sending');
     }
   };
 
@@ -35,15 +30,11 @@ export default function MessageInput({ onSend, onTyping, disabled }: MessageInpu
 
   const handleChange = (value: string) => {
     setMessage(value);
-    if (value.length > 0) {
-      onTyping(true);
-    } else {
-      onTyping(false);
-    }
+    onTyping(value.length > 0);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="border-t border-gray-200 p-3 bg-white">
+    <form onSubmit={handleSubmit} className="border-t bg-background p-3">
       <div className="flex items-end gap-2">
         <textarea
           value={message}
@@ -52,21 +43,11 @@ export default function MessageInput({ onSend, onTyping, disabled }: MessageInpu
           placeholder="Type a message... (Enter to send, Shift+Enter for new line)"
           disabled={disabled}
           rows={1}
-          className="flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ maxHeight: '120px' }}
-          onInput={(e) => {
-            const target = e.target as HTMLTextAreaElement;
-            target.style.height = 'auto';
-            target.style.height = Math.min(target.scrollHeight, 120) + 'px';
-          }}
+          className="flex max-h-[120px] min-h-[36px] w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         />
-        <button
-          type="submit"
-          disabled={!message.trim() || disabled}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
-        >
-          Send
-        </button>
+        <Button type="submit" disabled={!message.trim() || disabled} size="icon" className="h-9 w-9 shrink-0">
+          <Send className="size-4" />
+        </Button>
       </div>
     </form>
   );

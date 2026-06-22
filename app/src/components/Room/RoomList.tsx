@@ -1,114 +1,115 @@
 import { useState } from 'react';
-import type { Room } from '../../services/chat.service';
-import type { UseChatReturn } from '../../hooks/useChat';
+import { Plus, ArrowRight, Hash, Users, MessageCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { Room } from '@/services/chat.service';
+import type { UseChatReturn } from '@/hooks/useChat';
 import CreateRoomModal from './CreateRoomModal';
 
 interface RoomListProps {
   chat: UseChatReturn;
 }
 
+const roomIcons: Record<Room['type'], typeof Hash> = {
+  direct: MessageCircle,
+  group: Users,
+  channel: Hash,
+};
+
 export default function RoomList({ chat }: RoomListProps) {
   const { rooms, activeRoom, setActiveRoom, joinRoom } = chat;
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [joinRoomId, setJoinRoomId] = useState('');
+  const [joinId, setJoinId] = useState('');
 
-  const handleJoinRoom = async () => {
-    if (joinRoomId.trim()) {
-      try {
-        await joinRoom(joinRoomId.trim());
-        setJoinRoomId('');
-      } catch {
-        // Error handled by useChat
-      }
-    }
-  };
-
-  const getRoomIcon = (type: Room['type']) => {
-    switch (type) {
-      case 'direct': return '👤';
-      case 'group': return '👥';
-      case 'channel': return '📢';
-      default: return '💬';
+  const handleJoin = async () => {
+    if (!joinId.trim()) return;
+    try {
+      await joinRoom(joinId.trim());
+      setJoinId('');
+    } catch {
+      /* handled by useChat */
     }
   };
 
   const formatLastMessage = (room: Room) => {
     if (!room.lastMessage) return 'No messages yet';
-    const content = room.lastMessage.content.substring(0, 30);
-    return content.length < room.lastMessage.content.length ? content + '...' : content;
+    const c = room.lastMessage.content;
+    return c.length > 32 ? c.substring(0, 32) + '...' : c;
   };
 
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
   const formatTime = (dateStr?: string) => {
     if (!dateStr) return '';
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days === 0) return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    if (days === 1) return 'Yesterday';
-    if (days < 7) return `${days}d ago`;
-    return date.toLocaleDateString();
+    const d = new Date(dateStr);
+    const dStr = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if (dStr === todayStr) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="p-3 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="font-semibold text-gray-900 text-sm">Chats</h3>
-          <button onClick={() => setShowCreateModal(true)} className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-            + New
-          </button>
+    <div className="flex h-full flex-col">
+      <div className="space-y-2 border-b p-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-foreground">Chats</h3>
+          <Button variant="ghost" size="sm" onClick={() => setShowCreateModal(true)}>
+            <Plus className="mr-1 size-3.5" />
+            New
+          </Button>
         </div>
         <div className="flex gap-1">
-          <input
-            type="text"
-            value={joinRoomId}
-            onChange={(e) => setJoinRoomId(e.target.value)}
-            placeholder="Paste room ID to join..."
-            className="flex-1 px-2 py-1 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500"
-            onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
+          <Input
+            value={joinId}
+            onChange={(e) => setJoinId(e.target.value)}
+            placeholder="Paste room ID..."
+            className="h-8 text-xs"
+            onKeyDown={(e) => e.key === 'Enter' && handleJoin()}
           />
-          <button onClick={handleJoinRoom} disabled={!joinRoomId.trim()}
-            className="px-3 py-1 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed">
-            Join
-          </button>
+          <Button variant="secondary" size="sm" className="h-8 shrink-0" onClick={handleJoin} disabled={!joinId.trim()}>
+            <ArrowRight className="size-3.5" />
+          </Button>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         {rooms.length === 0 ? (
-          <div className="p-4 text-center text-gray-400 text-sm">
+          <div className="p-4 text-center text-sm text-muted-foreground">
             <p>No rooms yet</p>
-            <p className="text-xs mt-1">Create one or join using a room ID</p>
+            <p className="mt-1 text-xs">Create one or join using a room ID</p>
           </div>
         ) : (
-          rooms.map((room: Room) => (
-            <button
-              key={room.id}
-              onClick={() => {
-                console.log('🖱️ Room clicked:', room.name, room.id);
-                setActiveRoom(room);
-              }}
-              className={`w-full text-left px-3 py-2 hover:bg-gray-50 transition-colors border-b border-gray-100 ${
-                activeRoom?.id === room.id ? 'bg-blue-50 border-l-2 border-l-blue-600' : ''
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{getRoomIcon(room.type)}</span>
-                <div className="flex-1 min-w-0">
+          rooms.map((room) => {
+            const Icon = roomIcons[room.type] || MessageCircle;
+            const isActive = activeRoom?.id === room.id;
+            return (
+              <button
+                key={room.id}
+                onClick={() => setActiveRoom(room)}
+                className={`flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted/50 ${
+                  isActive ? 'bg-muted border-l-2 border-l-primary' : 'border-l-2 border-l-transparent'
+                }`}
+              >
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <Icon className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
-                    <p className="font-medium text-sm text-gray-900 truncate">{room.name}</p>
+                    <p className="truncate font-medium text-foreground">{room.name}</p>
                     {room.lastMessage && (
-                      <span className="text-xs text-gray-400 ml-2 shrink-0">
+                      <span className="ml-2 shrink-0 text-[10px] text-muted-foreground">
                         {formatTime(room.lastMessage.sentAt)}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-500 truncate">{formatLastMessage(room)}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {room.lastMessage
+                      ? `${room.lastMessage.senderUsername}: ${formatLastMessage(room)}`
+                      : 'No messages yet'}
+                  </p>
                 </div>
-              </div>
-            </button>
-          ))
+              </button>
+            );
+          })
         )}
       </div>
 

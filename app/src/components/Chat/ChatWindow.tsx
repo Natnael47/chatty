@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import type { UseChatReturn } from '../../hooks/useChat';
-import type { Message } from '../../services/chat.service';
+import { MessageSquareText } from 'lucide-react';
+import type { UseChatReturn } from '@/hooks/useChat';
+import type { Message } from '@/services/chat.service';
 import MessageBubble from './MessageBubble';
 import MessageInput from './MessageInput';
 import TypingIndicator from './TypingIndicator';
@@ -10,85 +11,55 @@ interface ChatWindowProps {
 }
 
 export default function ChatWindow({ chat }: ChatWindowProps) {
-  const {
-    activeRoom,
-    messages,
-    typingUsers,
-    loading,
-    error,
-    sendMessage,
-    editMessage,
-    deleteMessage,
-    loadMoreMessages,
-    sendTyping,
-  } = chat;
+  const { activeRoom, messages, typingUsers, loading, error, sendMessage, editMessage, deleteMessage, loadMoreMessages, sendTyping } = chat;
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Debug: log activeRoom changes
   useEffect(() => {
-    console.log('🏠 [ChatWindow] activeRoom changed:', activeRoom ? `${activeRoom.id} - ${activeRoom.name}` : 'null');
-  }, [activeRoom]);
-
-  // Debug: log when sendMessage reference changes
-  useEffect(() => {
-    console.log('📨 [ChatWindow] sendMessage function reference updated');
-  }, [sendMessage]);
-
-  // Auto-scroll
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   const handleScroll = () => {
-    const container = messagesContainerRef.current;
-    if (container && container.scrollTop === 0) {
+    if (containerRef.current && containerRef.current.scrollTop === 0) {
       loadMoreMessages();
     }
   };
 
-  // Wrapper to add logging
-  const handleSendMessage = (content: string) => {
-    console.log('📤 [ChatWindow] handleSendMessage called with:', `"${content}"`);
-    console.log('📤 [ChatWindow] Current activeRoom:', activeRoom?.id, activeRoom?.name);
-    sendMessage(content);
-  };
-
   if (!activeRoom) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gray-50">
-        <div className="text-center text-gray-400">
-          <p className="text-5xl mb-4">💬</p>
-          <p className="text-lg">Select a room to start chatting</p>
-          <p className="text-sm mt-2">Click on a room in the sidebar</p>
+      <div className="flex flex-1 items-center justify-center bg-muted/30">
+        <div className="text-center text-muted-foreground">
+          <MessageSquareText className="mx-auto mb-3 size-12" strokeWidth={1} />
+          <p className="text-base">Select a room to start chatting</p>
+          <p className="mt-1 text-sm">Click on a room in the sidebar</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full min-w-0">
-      <div className="px-4 py-3 border-b border-gray-200 bg-white shrink-0">
-        <h2 className="font-semibold text-gray-900">{activeRoom.name}</h2>
-        <p className="text-xs text-gray-500">
-          ID: {activeRoom.id} | {(activeRoom.participants?.length ?? 0)} participant{(activeRoom.participants?.length ?? 0) !== 1 ? 's' : ''}
+    <div className="flex flex-1 flex-col min-w-0">
+      <div className="shrink-0 border-b bg-background px-4 py-3">
+        <h2 className="text-sm font-semibold text-foreground">{activeRoom.name}</h2>
+        <p className="text-xs text-muted-foreground">
+          {activeRoom.participants?.length ?? 0} participant{(activeRoom.participants?.length ?? 0) !== 1 ? 's' : ''}
         </p>
       </div>
 
-      <div ref={messagesContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-4 py-2 bg-gray-50">
+      <div ref={containerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto bg-muted/20 px-4 py-2">
         {loading && messages.length === 0 && (
-          <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
+          <div className="flex h-full items-center justify-center">
+            <div className="size-6 animate-spin rounded-full border-4 border-muted border-t-primary" />
           </div>
         )}
 
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm mb-2">{error}</div>
+          <div className="mb-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</div>
         )}
 
         {!loading && messages.length === 0 && !error && (
-          <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
             No messages yet. Start the conversation!
           </div>
         )}
@@ -98,10 +69,10 @@ export default function ChatWindow({ chat }: ChatWindowProps) {
         ))}
 
         <TypingIndicator users={typingUsers} />
-        <div ref={messagesEndRef} />
+        <div ref={bottomRef} />
       </div>
 
-      <MessageInput onSend={handleSendMessage} onTyping={sendTyping} disabled={loading} />
+      <MessageInput onSend={sendMessage} onTyping={sendTyping} disabled={loading} />
     </div>
   );
 }

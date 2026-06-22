@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../../hooks/useAuth';
-import { socketService } from '../../services/socket.service';
-import RoomList from '../Room/RoomList';
-import type { UseChatReturn } from '../../hooks/useChat';
+import { LogOut } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { socketService } from '@/services/socket.service';
+import { Button } from '@/components/ui/button';
+import RoomList from '@/components/Room/RoomList';
+import type { UseChatReturn } from '@/hooks/useChat';
 
 interface SidebarProps {
   chat: UseChatReturn;
@@ -27,29 +29,23 @@ export default function Sidebar({ chat }: SidebarProps) {
   }, []);
 
   return (
-    <div className="w-72 border-r border-gray-200 bg-white flex flex-col h-full shrink-0">
-      <div className="p-3 border-b border-gray-200">
+    <div className="flex h-full w-72 shrink-0 flex-col border-r bg-background">
+      <div className="border-b p-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium shrink-0">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
               {user?.displayName?.charAt(0)?.toUpperCase() || user?.username?.charAt(0)?.toUpperCase() || '?'}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">
+              <p className="truncate text-sm font-medium text-foreground">
                 {user?.displayName || user?.username || 'User'}
               </p>
-              <p className="text-xs text-gray-500">
-                {isConnected ? '🟢 Online' : '🟡 Connecting...'}
-              </p>
+              <p className="text-xs text-muted-foreground">{isConnected ? 'Online' : 'Connecting...'}</p>
             </div>
           </div>
-          <button
-            onClick={logout}
-            className="text-xs text-red-500 hover:text-red-700 font-medium shrink-0 ml-2"
-            title="Logout"
-          >
-            Logout
-          </button>
+          <Button variant="ghost" size="icon" onClick={logout} title="Logout">
+            <LogOut className="size-4" />
+          </Button>
         </div>
       </div>
 
