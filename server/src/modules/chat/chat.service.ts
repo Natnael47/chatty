@@ -452,42 +452,40 @@ export class ChatService {
   }
 
   private toMessageResponse(message: MessageDocument): IMessageResponse {
-    const msgObj = message.toObject();
     return {
-      id: String(msgObj._id),
-      roomId: String(msgObj.roomId),
-      senderId: String(msgObj.senderId),
-      senderUsername: msgObj.senderUsername,
-      content: msgObj.content,
-      type: msgObj.type,
-      status: msgObj.status,
-      attachments: msgObj.attachments ?? [],
-      replyTo: msgObj.replyTo ? String(msgObj.replyTo) : null,
-      editedAt: msgObj.editedAt ?? null,
-      isDeleted: msgObj.deletedAt !== null,
-      readBy: (msgObj.readBy ?? []).map((id: Types.ObjectId) => String(id)),
-      createdAt: msgObj.createdAt,
-      updatedAt: msgObj.updatedAt,
+      id: String(message._id),
+      roomId: String(message.roomId),
+      senderId: message.senderId ? String(message.senderId) : 'system',
+      senderUsername: message.senderUsername,
+      content: message.content,
+      type: message.type,
+      status: message.status,
+      attachments: message.attachments ?? [],
+      replyTo: message.replyTo ? String(message.replyTo) : null,
+      editedAt: message.editedAt ?? null,
+      isDeleted: message.deletedAt !== null,
+      readBy: (message.readBy ?? []).map((id: Types.ObjectId) => String(id)),
+      createdAt: (message as any).createdAt || new Date(),
+      updatedAt: (message as any).updatedAt || new Date(),
     };
   }
 
   private toRoomResponse(room: RoomDocument, _userId: string): IRoomResponse {
-    const roomObj = room.toObject();
     return {
-      id: String(roomObj._id),
-      name: roomObj.name,
-      type: roomObj.type,
-      description: roomObj.description,
-      avatar: roomObj.avatar,
-      participants: (roomObj.participants ?? []).map((id: Types.ObjectId) =>
+      id: String(room._id),
+      name: room.name,
+      type: room.type,
+      description: room.description,
+      avatar: room.avatar,
+      participants: (room.participants ?? []).map((id: Types.ObjectId) =>
         String(id),
       ),
-      admins: (roomObj.admins ?? []).map((id: Types.ObjectId) => String(id)),
-      createdBy: String(roomObj.createdBy),
-      lastMessage: roomObj.lastMessage ?? null,
-      isActive: roomObj.isActive,
-      createdAt: roomObj.createdAt,
-      updatedAt: roomObj.updatedAt,
+      admins: (room.admins ?? []).map((id: Types.ObjectId) => String(id)),
+      createdBy: String(room.createdBy),
+      lastMessage: room.lastMessage ?? null,
+      isActive: room.isActive,
+      createdAt: (room as any).createdAt || new Date(),
+      updatedAt: (room as any).updatedAt || new Date(),
     };
   }
 }

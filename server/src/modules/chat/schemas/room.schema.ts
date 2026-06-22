@@ -9,7 +9,8 @@ export type RoomDocument = Room & Document;
   collection: 'rooms',
   toJSON: {
     transform: (_doc: Document, ret: Record<string, unknown>) => {
-      ret['id'] = String(ret['_id']);
+      // Use the document's _id directly instead of ret['_id']
+      ret['id'] = _doc._id ? String(_doc._id) : '';
       delete ret['_id'];
       delete ret['__v'];
       return ret;
@@ -17,7 +18,8 @@ export type RoomDocument = Room & Document;
   },
   toObject: {
     transform: (_doc: Document, ret: Record<string, unknown>) => {
-      ret['id'] = String(ret['_id']);
+      // Use the document's _id directly instead of ret['_id']
+      ret['id'] = _doc._id ? String(_doc._id) : '';
       delete ret['_id'];
       delete ret['__v'];
       return ret;
