@@ -135,10 +135,14 @@ class SocketService {
     return this.socket?.connected ?? false;
   }
 
-  // Event subscription methods
-  onConnect(callback: () => void): void {
-    this.socket?.on("connect", callback);
+ onConnect(callback: () => void): void {
+  // If already connected, call immediately
+  if (this.socket?.connected) {
+    callback();
   }
+  // Always subscribe for future connect events
+  this.socket?.on("connect", callback);
+}
 
   onDisconnect(callback: (reason: string) => void): void {
     this.socket?.on("disconnect", callback);

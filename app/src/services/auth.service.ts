@@ -48,7 +48,6 @@ class AuthService {
   private user: User | null = null;
 
   constructor() {
-    // Restore tokens from localStorage on initialization
     this.accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
     this.refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
     const savedUser = localStorage.getItem(USER_KEY);
@@ -61,7 +60,6 @@ class AuthService {
     }
   }
 
-  // Token management
   setTokens(accessToken: string, refreshToken: string): void {
     this.accessToken = accessToken;
     this.refreshToken = refreshToken;
@@ -99,7 +97,6 @@ class AuthService {
     return !!this.accessToken;
   }
 
-  // Get auth headers for API requests
   getAuthHeaders(): Record<string, string> {
     const headers: Record<string, string> = {
       ...apiConfig.headers,
@@ -110,7 +107,6 @@ class AuthService {
     return headers;
   }
 
-  // API calls
   async login(data: LoginData): Promise<AuthResponse> {
     const response = await fetch(`${apiConfig.baseURL}${endpoints.auth.login}`, {
       method: 'POST',
@@ -126,7 +122,6 @@ class AuthService {
     const result = await response.json();
     const authData: AuthResponse = result.data;
 
-    // Store tokens and user
     this.setTokens(authData.tokens.accessToken, authData.tokens.refreshToken);
     this.setUser(authData.user);
 
@@ -148,7 +143,6 @@ class AuthService {
     const result = await response.json();
     const authData: AuthResponse = result.data;
 
-    // Store tokens and user
     this.setTokens(authData.tokens.accessToken, authData.tokens.refreshToken);
     this.setUser(authData.user);
 
@@ -194,5 +188,4 @@ class AuthService {
   }
 }
 
-// Export singleton instance
 export const authService = new AuthService();
