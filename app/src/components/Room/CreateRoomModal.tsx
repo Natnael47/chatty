@@ -42,7 +42,7 @@ export default function CreateRoomModal({ chat, onClose }: CreateRoomModalProps)
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader className="flex items-center justify-between">
           <CardTitle className="text-lg">Create New Room</CardTitle>
           <Button variant="ghost" size="icon" onClick={onClose} disabled={loading}>
             <X className="size-4" />
