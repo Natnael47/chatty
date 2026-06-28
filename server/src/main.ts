@@ -1,20 +1,18 @@
-import { NestFactory } from '@nestjs/core';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { Logger, LogLevel } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { join } from 'path';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-import { ValidationPipe } from './common/pipes/validation.pipe';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { CorsMiddleware } from './common/middleware/cors.middleware';
-import { join } from 'path';
+import { ValidationPipe } from './common/pipes/validation.pipe';
 import { env } from './config/env';
 
 async function bootstrap(): Promise<void> {
-  // Set log levels based on environment
   const logLevels: LogLevel[] =
     env.NODE_ENV === 'production'
       ? ['error', 'warn', 'log']
@@ -35,19 +33,21 @@ async function bootstrap(): Promise<void> {
   app.setGlobalPrefix(apiPrefix);
 
   // ============================================
+  // Rate Limiting - Handled by APP_GUARD in AppModule
+  // ============================================
+  logger.log(
+    `🛡️ Rate limiting enabled: ${env.THROTTLE_LIMIT} requests per ${env.THROTTLE_TTL / 1000}s`,
+  );
+
+  // ============================================
   // Global Filters
   // ============================================
-  app.useGlobalFilters(
-    new AllExceptionsFilter(),
-    new HttpExceptionFilter(),
-  );
+  app.useGlobalFilters(new AllExceptionsFilter(), new HttpExceptionFilter());
 
   // ============================================
   // Global Pipes
   // ============================================
-  app.useGlobalPipes(
-    new ValidationPipe(),
-  );
+  app.useGlobalPipes(new ValidationPipe());
 
   // ============================================
   // Global Interceptors
@@ -78,6 +78,7 @@ async function bootstrap(): Promise<void> {
       'X-RateLimit-Remaining',
       'X-RateLimit-Reset',
       'X-Correlation-Id',
+      'Retry-After',
     ],
   });
 
@@ -121,7 +122,10 @@ async function bootstrap(): Promise<void> {
       .addTag('Users', 'User management endpoints')
       .addTag('Chat', 'Chat & messaging endpoints')
       .addTag('Upload', 'File upload endpoints')
-      .addServer(`http://localhost:${configService.get<number>('PORT') ?? 3000}`, 'Local')
+      .addServer(
+        `http://localhost:${configService.get<number>('PORT') ?? 3000}`,
+        'Local',
+      )
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);
@@ -136,7 +140,9 @@ async function bootstrap(): Promise<void> {
       customSiteTitle: 'Chatty API Documentation',
     });
 
-    logger.log(`📚 Swagger docs available at: http://localhost:${configService.get<number>('PORT')}/${swaggerPath}`);
+    logger.log(
+      `📚 Swagger docs available at: http://localhost:${configService.get<number>('PORT')}/${swaggerPath}`,
+    );
   }
 
   // ============================================
@@ -154,12 +160,19 @@ async function bootstrap(): Promise<void> {
   logger.log(`📍 URL: http://localhost:${port}`);
   logger.log(`📍 API: http://localhost:${port}/${apiPrefix}`);
   if (swaggerEnabled) {
-    logger.log(`📚 Docs: http://localhost:${port}/${configService.get<string>('SWAGGER_PATH') ?? 'api/docs'}`);
+    logger.log(
+      `📚 Docs: http://localhost:${port}/${configService.get<string>('SWAGGER_PATH') ?? 'api/docs'}`,
+    );
   }
   logger.log(`🔌 WebSocket: ws://localhost:${port}/chat`);
   logger.log(`🌍 Environment: ${env.NODE_ENV}`);
   logger.log(`📦 MongoDB: ${configService.get<string>('database.uri')}`);
-  logger.log(`💾 Redis: ${env.REDIS_ENABLED ? `redis://${env.REDIS_HOST}:${env.REDIS_PORT}` : 'Disabled (using in-memory)'}`);
+  logger.log(
+    `💾 Redis: ${env.REDIS_ENABLED ? `redis://${env.REDIS_HOST}:${env.REDIS_PORT}` : 'Disabled (using in-memory)'}`,
+  );
+  logger.log(
+    `🛡️ Rate Limit: ${env.THROTTLE_LIMIT} req/${env.THROTTLE_TTL / 1000}s`,
+  );
   logger.log(divider);
 }
 

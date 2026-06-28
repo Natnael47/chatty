@@ -304,9 +304,3 @@ docker compose up -d --build
 ```
 
 This builds the NestJS app and starts it alongside MongoDB, Redis, Redis Commander, and Mongo Express.
-
----
-
-## License
-
-MIT

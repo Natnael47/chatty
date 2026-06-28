@@ -9,7 +9,6 @@ import { CacheInterceptor } from './interceptors/cache.interceptor';
 import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import { TransformInterceptor } from './interceptors/transform.interceptor';
 import { CorsMiddleware } from './middleware/cors.middleware';
-import { RateLimitMiddleware } from './middleware/rate-limit.middleware';
 import { ParseObjectIdPipe } from './pipes/parse-object-id.pipe';
 import { ValidationPipe } from './pipes/validation.pipe';
 
@@ -24,7 +23,6 @@ import { ValidationPipe } from './pipes/validation.pipe';
     ValidationPipe,
     ParseObjectIdPipe,
     // Middleware
-    RateLimitMiddleware,
     CorsMiddleware,
     // Interceptors
     LoggingInterceptor,
@@ -36,21 +34,15 @@ import { ValidationPipe } from './pipes/validation.pipe';
     WsAuthGuard,
   ],
   exports: [
-    // Filters
     HttpExceptionFilter,
     WebsocketExceptionFilter,
     AllExceptionsFilter,
-    // Pipes
     ValidationPipe,
     ParseObjectIdPipe,
-    // Middleware
-    RateLimitMiddleware,
     CorsMiddleware,
-    // Interceptors
     LoggingInterceptor,
     TransformInterceptor,
     CacheInterceptor,
-    // Guards
     AuthGuard,
     RolesGuard,
     WsAuthGuard,

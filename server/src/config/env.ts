@@ -38,9 +38,17 @@ const envSchema = z.object({
   SOCKET_CORS_ORIGIN: z.string().default('http://localhost:5173'),
   SOCKET_ADMIN_UI: z.coerce.boolean().default(false),
 
-  // Rate Limiting
+  // Rate Limiting - General API
   THROTTLE_TTL: z.coerce.number().default(60),
-  THROTTLE_LIMIT: z.coerce.number().default(100),
+  THROTTLE_LIMIT: z.coerce.number().default(30),
+
+  // Rate Limiting - Auth endpoints (stricter)
+  THROTTLE_AUTH_TTL: z.coerce.number().default(60),
+  THROTTLE_AUTH_LIMIT: z.coerce.number().default(5),
+
+  // Rate Limiting - WebSocket
+  THROTTLE_WS_TTL: z.coerce.number().default(10),
+  THROTTLE_WS_LIMIT: z.coerce.number().default(20),
 
   // File Upload
   MAX_FILE_SIZE: z.coerce.number().default(10485760),
