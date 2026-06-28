@@ -18,15 +18,23 @@ import { SocketsModule } from './sockets/sockets.module';
 
 @Module({
   imports: [
-    // Rate Limiting - Global (ttl in milliseconds)
+    // Rate Limiting - Multiple throttlers
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         throttlers: [
+          // General API: 30 requests per 60 seconds
           {
+            name: 'default',
             ttl: configService.get<number>('THROTTLE_TTL') ?? 60000,
             limit: configService.get<number>('THROTTLE_LIMIT') ?? 30,
+          },
+          // Auth endpoints: 5 requests per 60 seconds (stricter)
+          {
+            name: 'auth',
+            ttl: configService.get<number>('THROTTLE_AUTH_TTL') ?? 60000,
+            limit: configService.get<number>('THROTTLE_AUTH_LIMIT') ?? 5,
           },
         ],
         errorMessage: 'Too many requests, please try again later',
@@ -40,22 +48,11 @@ import { SocketsModule } from './sockets/sockets.module';
       serveStaticOptions: { index: false, maxAge: '1d' },
     }),
 
-    // Configuration (global)
     AppConfigModule,
-
-    // Common utilities (global)
     CommonModule,
-
-    // Shared services (global) - Database, Cache
     SharedModule,
-
-    // Socket infrastructure (global)
     SocketsModule,
-
-    // Job system
     JobsModule,
-
-    // Feature modules
     UserModule,
     AuthModule,
     ChatModule,
@@ -64,7 +61,6 @@ import { SocketsModule } from './sockets/sockets.module';
   controllers: [AppController],
   providers: [
     AppService,
-    // Global rate limiting via APP_GUARD
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
