@@ -1,7 +1,4 @@
-﻿version: '3.8'
-
-services:
-  # MongoDB Database
+﻿services:
   mongodb:
     image: mongo:7
     container_name: chatty-mongodb
@@ -9,26 +6,24 @@ services:
     environment:
       MONGO_INITDB_DATABASE: chatty
     ports:
-      - "27017:27017"
+      - '27017:27017'
     volumes:
       - mongodb_data:/data/db
     networks:
       - chatty-network
 
-  # Redis for caching and Socket.IO
   redis:
     image: redis:7-alpine
     container_name: chatty-redis
     restart: unless-stopped
     command: redis-server --appendonly yes
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis_data:/data
     networks:
       - chatty-network
 
-  # NestJS Backend Application
   server:
     build:
       context: .
@@ -41,10 +36,17 @@ services:
       - MONGODB_URI=mongodb://mongodb:27017/chatty
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - JWT_SECRET=your-production-secret-key
-      - JWT_REFRESH_SECRET=your-production-refresh-secret
+      - REDIS_ENABLED=true
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production # ← 51 chars ✅
+      - JWT_EXPIRATION=1d
+      - JWT_REFRESH_SECRET=your-refresh-secret-key-change-in-prod # ← 44 chars ✅
+      - JWT_REFRESH_EXPIRATION=7d
+      - THROTTLE_TTL=60000
+      - THROTTLE_LIMIT=30
+      - THROTTLE_AUTH_TTL=60000
+      - THROTTLE_AUTH_LIMIT=5
     ports:
-      - "3000:3000"
+      - '3000:3000'
     depends_on:
       - mongodb
       - redis
@@ -53,7 +55,6 @@ services:
     networks:
       - chatty-network
 
-  # Optional: Redis Commander for Redis management
   redis-commander:
     image: rediscommander/redis-commander:latest
     container_name: chatty-redis-commander
@@ -61,13 +62,12 @@ services:
     environment:
       - REDIS_HOSTS=local:redis:6379
     ports:
-      - "8081:8081"
+      - '8081:8081'
     depends_on:
       - redis
     networks:
       - chatty-network
 
-  # Optional: Mongo Express for MongoDB management
   mongo-express:
     image: mongo-express:latest
     container_name: chatty-mongo-express
@@ -77,7 +77,7 @@ services:
       - ME_CONFIG_MONGODB_PORT=27017
       - ME_CONFIG_MONGODB_ENABLE_ADMIN=true
     ports:
-      - "8082:8081"
+      - '8082:8081'
     depends_on:
       - mongodb
     networks:
